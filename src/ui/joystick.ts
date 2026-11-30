@@ -49,6 +49,7 @@ export class JoystickView {
   private readonly knob: HTMLElement;
   private touch = window.matchMedia('(pointer: coarse)').matches;
   private enabled = false;
+  private probe: HTMLElement | null = null;
 
   private readonly joystick: Joystick;
 
@@ -131,10 +132,20 @@ export class JoystickView {
           height: screen.height,
           centerX: rest.left + rest.width / 2 - screen.left,
           centerY: rest.top + rest.height / 2 - screen.top,
+          safeBottom: this.safeBottom(),
         };
       },
       () => this.render(),
     );
+  }
+
+  /** La zone sûre du bas (`env(safe-area-inset-bottom)`), lue sur une sonde cachée. */
+  private safeBottom(): number {
+    this.probe ??= Object.assign(document.createElement('div'), { ariaHidden: 'true' });
+    this.probe.style.cssText =
+      'position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)';
+    if (!this.probe.isConnected) document.body.append(this.probe);
+    return parseFloat(getComputedStyle(this.probe).paddingBottom) || 0;
   }
 
   /** Le joystick est-il affiché — au doigt, et quand rien ne le recouvre ? */
