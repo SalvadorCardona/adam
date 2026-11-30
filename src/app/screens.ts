@@ -50,7 +50,7 @@ export function wireScreens(
   party: Party,
   settings: SettingsPanel,
 ) {
-  const { world, scenario, guest, sandbox, connection, accounts, saves, loaded, tabs } = boot;
+  const { world, scenario, guest, sandbox, connection, accounts, saves, loaded, tabs, bests } = boot;
 
   const tabPanel = new TabLockPanel(() => {
     tabs.claim();
@@ -111,6 +111,7 @@ export function wireScreens(
     garden: garden.current(),
     gardenActions: garden,
     record,
+    bests: bests.load(),
     daily: {
       date: world.dailyMap?.date ?? today,
       mod: world.dailyMap?.mod ?? dailyGame(today).mod,

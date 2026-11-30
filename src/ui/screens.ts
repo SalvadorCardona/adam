@@ -37,6 +37,7 @@ import type { Garden } from '../sim/garden.ts';
 import type { SaveSummary } from '../sim/save.ts';
 import { CollectionPanel } from './collectionPanel.ts';
 import { GardenPanel, type GardenActions } from './garden.ts';
+import type { Best } from '../storage/localBest.ts';
 import { buildingIcon, itemIcon, uiIcon } from './icons.ts';
 import { seedLine } from './seed.ts';
 import { TITLE_DIVE_MS, TitleArt, type TitleSound, type TitleView } from './titleArt.ts';
@@ -57,6 +58,8 @@ export interface TitleOptions {
   garden: Garden;
   /** Le record « nuits tenues après le Signal » ; 0 tant qu'aucune antenne n'a parlé. */
   record: number;
+  /** Meilleure vague atteinte et plus de mutants abattus ; zéro tant qu'aucune colonie n'est tombée. */
+  bests: Best;
   gardenActions: GardenActions;
   /**
    * La carte du jour : `date` et `mod` sont ceux du jour affiché, `best` le meilleur score de cette date,
@@ -81,7 +84,7 @@ export class TitleScreen {
   public readonly root: HTMLElement;
   private readonly unsubscribe: () => void;
 
-  public constructor({ resume, summary, firstRun, notice, onPlay, onRestart, garden, gardenActions, record, daily, collection, onSettings, accountButton, sound, scene, onQuit = null }: TitleOptions) {
+  public constructor({ resume, summary, firstRun, notice, onPlay, onRestart, garden, gardenActions, record, bests, daily, collection, onSettings, accountButton, sound, scene, onQuit = null }: TitleOptions) {
     this.root = document.createElement('div');
     this.root.className = 'overlay title-screen';
     const art = new TitleArt(scene, sound);
@@ -307,6 +310,16 @@ export class TitleScreen {
         best.textContent = t().screens.daily.best(daily.best);
       });
       panel.append(best);
+    }
+
+    if (bests.wave > 0 || bests.kills > 0) {
+      const line = document.createElement('p');
+
+      line.className = 'title-record';
+      labels.push(() => {
+        line.textContent = t().screens.title.bests(bests.wave, bests.kills);
+      });
+      panel.append(line);
     }
 
     if (record > 0) {

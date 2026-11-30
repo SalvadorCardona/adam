@@ -27,6 +27,8 @@ export const screens = {
     gardenLabel: 'Jardin des souvenirs',
     record: (nights: number): string =>
       `Record après le Signal : ${nights} nuit${nights > 1 ? 's' : ''} tenue${nights > 1 ? 's' : ''}`,
+    bests: (wave: number, kills: number): string =>
+      `Record : nuit ${wave} atteinte · ${kills} mutant${kills > 1 ? 's' : ''} abattu${kills > 1 ? 's' : ''}`,
     controls: {
       move: 'Glissez le pouce pour marcher (ZQSD / flèches sur PC)',
       harvest: 'Passez près des arbres et des rochers pour récolter',

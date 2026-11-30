@@ -45,7 +45,7 @@ export interface UiHooks {
 export type Ui = ReturnType<typeof wireUi>;
 
 export function wireUi(life: Disposer, boot: Boot, renderer: GameRenderer, audio: AudioEngine, loop: GameLoop, hooks: UiHooks) {
-  const { world, scenario, saves } = boot;
+  const { world, scenario, saves, bests } = boot;
 
   const joystick = new Joystick();
   const stick = new JoystickView(joystick);
@@ -66,7 +66,7 @@ export function wireUi(life: Disposer, boot: Boot, renderer: GameRenderer, audio
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('nofog')) {
     world.push({ type: 'setFog', enabled: false });
   }
-  const hud = new Hud(world, debug, () => saves.stats);
+  const hud = new Hud(world, debug, () => saves.stats, bests);
   const buildMenu = new BuildMenu(world, placement, MENU_BUILDING_IDS, () => {
     panel.close();
     inventory.close();
