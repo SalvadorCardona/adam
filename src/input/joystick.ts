@@ -46,9 +46,18 @@ export const RING_RIM = 6;
  */
 export const CAPTURE_ZONE = { minX: 0.25, maxX: 0.75, minY: 0.55 } as const;
 
-/** Le point (`x`, `y`) d'un écran `width` × `height` est-il dans la zone de prise ? */
-export function inCaptureZone(x: number, y: number, width: number, height: number): boolean {
-  return x >= width * CAPTURE_ZONE.minX && x < width * CAPTURE_ZONE.maxX && y > height * CAPTURE_ZONE.minY && y <= height;
+/**
+ * Le point (`x`, `y`) d'un écran `width` × `height` est-il dans la zone de prise ?
+ * `safeBottom` : la bande du bas que le système garde (barre gestuelle) — un
+ * doigt qui y tombe n'est pas pour le joystick, l'anneau n'y sauterait pas.
+ */
+export function inCaptureZone(x: number, y: number, width: number, height: number, safeBottom = 0): boolean {
+  return (
+    x >= width * CAPTURE_ZONE.minX &&
+    x < width * CAPTURE_ZONE.maxX &&
+    y > height * CAPTURE_ZONE.minY &&
+    y <= height - safeBottom
+  );
 }
 
 export interface StickOutput {
@@ -135,6 +144,8 @@ export interface StickFrame {
   /** Centre de repos de l'anneau. */
   centerX: number;
   centerY: number;
+  /** Hauteur de la zone sûre du bas (barre gestuelle), en pixels CSS ; 0 si absente. */
+  safeBottom?: number;
 }
 
 /**
@@ -159,7 +170,7 @@ export class StickCapture implements PointerConsumer {
   public onDown(sample: PointerSample): boolean {
     const frame = this.frame();
 
-    if (sample.mouse || !frame || !inCaptureZone(sample.x, sample.y, frame.width, frame.height)) return false;
+    if (sample.mouse || !frame || !inCaptureZone(sample.x, sample.y, frame.width, frame.height, frame.safeBottom ?? 0)) return false;
     if (!this.joystick.press(sample.id, sample.x - frame.centerX, sample.y - frame.centerY, Infinity)) return false;
 
     this.onChange();

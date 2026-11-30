@@ -132,6 +132,12 @@ describe('pouce posé à côté de l’anneau', () => {
     expect(inCaptureZone(195, PHONE.height * CAPTURE_ZONE.minY - 1, PHONE.width, PHONE.height)).toBe(false);
   });
 
+  it('la barre gestuelle du bas n’est pas dans la zone de prise', () => {
+    expect(inCaptureZone(195, 830, PHONE.width, PHONE.height)).toBe(true);
+    expect(inCaptureZone(195, 830, PHONE.width, PHONE.height, 34)).toBe(false);
+    expect(inCaptureZone(195, 800, PHONE.width, PHONE.height, 34)).toBe(true);
+  });
+
   it('posé hors de l’anneau dans la zone : sortie nulle au contact, puis Adam suit le glissé', () => {
     const joystick = new Joystick();
     const capture = new StickCapture(joystick, () => PHONE);
