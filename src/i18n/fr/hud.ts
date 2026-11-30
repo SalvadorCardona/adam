@@ -457,6 +457,10 @@ export const hud = {
     nights: 'Nuits survécues',
     kills: 'Mutants abattus',
     time: 'Temps tenu',
+    wave: 'Nuit atteinte',
+    newRecord: 'Nouveau record !',
+    recordWave: (wave: number): string => `Meilleure nuit atteinte : ${wave}`,
+    recordKills: (kills: number): string => `Plus de mutants abattus : ${kills}`,
   },
   /** Ce que `hint.ts` écrit lui-même ; les répliques d'Ève sont dans `content.eve.hints`. */
   hint: {

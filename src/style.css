@@ -7034,6 +7034,30 @@ button:disabled,
   box-shadow: 0 2px 0 var(--coral-shade);
 }
 
+/* Les records battus, au bilan de défaite. */
+.overlay-records {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.overlay-records:empty {
+  display: none;
+}
+
+.overlay-record-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--good-text);
+}
+
+.overlay-record {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 /* Les graines de la défaite : ce qui reste d'une colonie tombée. */
 .overlay-seeds {
   display: flex;

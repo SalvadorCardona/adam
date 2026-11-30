@@ -16,6 +16,7 @@ import { awayMs } from '../sim/offline.ts';
 import { World } from '../sim/world.ts';
 import { LocalAccount } from '../storage/localAccount.ts';
 import { adoptLegacyData } from '../storage/legacyKeys.ts';
+import { LocalBest } from '../storage/localBest.ts';
 import { LocalLocale } from '../storage/localLocale.ts';
 import { DAILY_SAVE_KEY, LocalSave, type LoadResult } from '../storage/localSave.ts';
 import { TabLock } from '../storage/localTab.ts';
@@ -42,6 +43,8 @@ export interface Boot {
   readonly saves: LocalSave;
   readonly loaded: LoadResult;
   readonly tabs: TabLock;
+  /** Meilleure vague et plus de mutants abattus, gardés sur l'appareil. */
+  readonly bests: LocalBest;
 }
 
 /** Prépare la partie ; `null` quand l'ami n'entrera pas (son écran dit pourquoi). */
@@ -120,6 +123,7 @@ export async function bootGame(): Promise<Boot | null> {
   }
   // Cet onglet prend la main sur la sauvegarde ; un onglet plus ancien cesse d'y écrire (`TabLock`).
   const tabs = sandbox ? new TabLock(null) : TabLock.browser();
+  const bests = sandbox ? new LocalBest(null) : LocalBest.browser();
 
   tabs.claim();
   const world = guest
@@ -141,7 +145,7 @@ export async function bootGame(): Promise<Boot | null> {
   if (loaded.status === 'ok') world.push({ type: 'catchUp', awayMs: awayMs(loaded.savedAt, Date.now()) });
 
 
-  return { mount, world, scenario, guest, sandbox, connection, accounts, localePrefs, saves, loaded, tabs };
+  return { mount, world, scenario, guest, sandbox, connection, accounts, localePrefs, saves, loaded, tabs, bests };
 }
 
 /**

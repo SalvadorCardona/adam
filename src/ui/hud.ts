@@ -77,6 +77,7 @@ import type { HudContext, Projector } from './hud/context.ts';
 import { DayClock } from './hud/dayClock.ts';
 import { Death } from './hud/death.ts';
 import { DebugStats } from './hud/debug.ts';
+import { LocalBest } from '../storage/localBest.ts';
 import { Defeat } from './hud/defeat.ts';
 import { element } from './hud/dom.ts';
 import { EveSpeech } from './hud/eve.ts';
@@ -195,7 +196,7 @@ export class Hud {
 
   private readonly world: World;
 
-  public constructor(world: World, debug = false, saveStats: () => SaveStats | null = () => null) {
+  public constructor(world: World, debug = false, saveStats: () => SaveStats | null = () => null, bests: LocalBest = new LocalBest(null)) {
     this.world = world;
     this.root = element('div', 'hud');
 
@@ -242,7 +243,7 @@ export class Hud {
     this.settingsButton = this.buttons.settings;
     this.inviteButton = this.buttons.invite;
 
-    this.defeat = new Defeat(world);
+    this.defeat = new Defeat(world, bests);
     this.death = new Death(world);
     this.celebration = new Celebration(this.root, this.quest.objective, this.toasts, () => ({ bar: this.barRect, topRowBottom: this.topRowBottom }));
     this.victory = new Victory(world, () => this.celebration.rainLeaves());

@@ -19,6 +19,7 @@ export const screens: Messages['screens'] = {
     newGame: 'New game',
     garden: (seeds) => `Garden · ${seeds}`,
     gardenLabel: 'Garden of memories',
+    bests: (wave, kills) => `Best: night ${wave} reached · ${kills} mutant${kills === 1 ? '' : 's'} defeated`,
     record: (nights) => `Record after the Signal: ${nights} night${nights === 1 ? '' : 's'} held`,
     controls: {
       move: 'Slide your thumb to walk (WASD / arrow keys on PC)',

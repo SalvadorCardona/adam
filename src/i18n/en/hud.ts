@@ -371,6 +371,10 @@ export const hud: Messages['hud'] = {
     nights: 'Nights survived',
     kills: 'Mutants defeated',
     time: 'Time held',
+    wave: 'Night reached',
+    newRecord: 'New record!',
+    recordWave: (wave: number): string => `Best night reached: ${wave}`,
+    recordKills: (kills: number): string => `Most mutants defeated: ${kills}`,
   },
   hint: {
     harvestPlenty: (item: string): string => `The town has plenty of ${lower(item)} — Adam stops picking it up`,
