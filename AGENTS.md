@@ -1526,7 +1526,7 @@ journalisé). Session : **jeton opaque en `Authorization: Bearer`**, pas de cook
 refusé par Safari et les navigateurs mobiles ; le serveur n'en garde que
 l'empreinte SHA-256, 90 jours. Limites de tentatives en mémoire (5 échecs par
 adresse, 20 par IP, 15 min ; 10 inscriptions par IP et heure), IP lue dans
-`X-Forwarded-For` derrière le proxy. Client : `net/account.ts` (`AccountClient`,
+la dernière entrée de `X-Forwarded-For` derrière le proxy (celle de Traefik, pas celles du client). Client : `net/account.ts` (`AccountClient`,
 jamais d'exception, hors ligne = `offline`), session gardée sous
 `adam:account` (`storage/localAccount.ts`, jamais dans la partie),
 fenêtre `ui/accountPanel.ts` (boutons « Compte » de l'écran titre et des

@@ -31,9 +31,14 @@ export interface AppDeps {
   readonly mailer?: Mailer;
 }
 
-/** L'IP vue par Node ; derrière un proxy (Dokploy), la première de `X-Forwarded-For`. */
+/**
+ * L'IP vue par Node ; derrière le proxy (Traefik, sous Dokploy), la dernière de
+ * `X-Forwarded-For` : celle que le proxy y ajoute. Les précédentes viennent du
+ * client, qui les écrit comme il veut — les lire laisserait contourner les
+ * limites par IP en changeant d'en-tête à chaque requête.
+ */
 function peerIp(c: Context): string {
-  const forwarded = c.req.header('X-Forwarded-For')?.split(',')[0]?.trim();
+  const forwarded = c.req.header('X-Forwarded-For')?.split(',').at(-1)?.trim();
 
   if (forwarded) return forwarded;
   try {

@@ -143,6 +143,45 @@ describe('POST /auth/forgot', () => {
     for (let i = 0; i < FORGOT_MAX_PER_IP; i += 1) expect((await post('/auth/forgot', { email: `joueur${i}@example.com` })).status).toBe(200);
     expect((await post('/auth/forgot', { email: 'encore@example.com' })).status).toBe(429);
   });
+
+  it('répond le même 429 pour une adresse connue ou non', async () => {
+    const { post, ip } = setup();
+
+    await register(post);
+
+    const bodies: unknown[] = [];
+
+    for (const email of [ADAM.email, 'personne@example.com']) {
+      for (let i = 0; i < FORGOT_MAX_PER_EMAIL; i += 1) {
+        ip.value = `10.0.2.${i}`;
+        await post('/auth/forgot', { email });
+      }
+
+      const blocked = await post('/auth/forgot', { email });
+
+      expect(blocked.status).toBe(429);
+      bodies.push(await blocked.json());
+    }
+    expect(bodies[0]).toEqual(bodies[1]);
+  });
+
+  it('lit l’IP que le proxy ajoute, pas celle que le client écrit dans X-Forwarded-For', async () => {
+    const db = openDatabase(':memory:');
+
+    migrate(db, readMigrations());
+
+    const api = createApp({ config: loadConfig({}), db, mailer: { send: () => Promise.resolve(true) } });
+    const forgot = (i: number) =>
+      api.request('/auth/forgot', {
+        method: 'POST',
+        // Le client invente une IP à chaque fois ; Traefik ajoute la vraie au bout.
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `198.51.100.${i}, 203.0.113.7` },
+        body: JSON.stringify({ email: `joueur${i}@example.com` }),
+      });
+
+    for (let i = 0; i < FORGOT_MAX_PER_IP; i += 1) expect((await forgot(i)).status).toBe(200);
+    expect((await forgot(FORGOT_MAX_PER_IP)).status).toBe(429);
+  });
 });
 
 describe('POST /auth/reset', () => {
